@@ -1,0 +1,1267 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Todo – Focus Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #020617;
+      --bg-soft: #020617;
+      --panel: #020617;
+      --muted: #94a3b8;
+      --text: #e2e8f0;
+      --accent: #6366f1;
+      --accent-soft: rgba(99,102,241,0.1);
+      --accent-2: #22d3ee;
+      --border: #1f2937;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --card: #020617;
+      --input: #020617;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 10% 20%, rgba(34, 211, 238, 0.12), transparent 40%),
+        radial-gradient(circle at 90% 0%, rgba(129, 140, 248, 0.2), transparent 45%),
+        radial-gradient(circle at 50% 100%, rgba(56, 189, 248, 0.15), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      padding: 24px;
+    }
+    h1, h2, h3, h4 {
+      margin: 0;
+      letter-spacing: -0.04em;
+    }
+    a {
+      color: var(--accent-2);
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+
+    /* Shell & layout */
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      min-height: calc(100vh - 48px);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .nav {
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.25);
+      background:
+        linear-gradient(135deg, rgba(15,23,42,0.95), rgba(15,23,42,0.9));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 18px;
+      box-shadow: 0 18px 50px rgba(15,23,42,0.7);
+      backdrop-filter: blur(16px);
+    }
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .nav-logo {
+      height: 28px;
+      width: 28px;
+      border-radius: 10px;
+      background: conic-gradient(from 180deg, #22d3ee, #6366f1, #f97316, #22d3ee);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 0 1px rgba(15,23,42,0.9), 0 14px 35px rgba(15,23,42,0.8);
+      font-size: 16px;
+      font-weight: 700;
+      color: #0b1120;
+    }
+    .nav-title {
+      display: flex;
+      flex-direction: column;
+    }
+    .nav-title-main {
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .nav-title-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .pill-soft {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.4);
+      background: rgba(15,23,42,0.9);
+      color: var(--muted);
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn {
+      border-radius: 999px;
+      border: 1px solid transparent;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease, filter 0.08s ease, border-color 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-color: rgba(148,163,184,0.3);
+      color: #020617;
+      box-shadow: 0 12px 30px rgba(37,99,235,0.4);
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+      box-shadow: 0 16px 40px rgba(59,130,246,0.5);
+    }
+    .btn-ghost {
+      background: rgba(15,23,42,0.9);
+      color: var(--muted);
+      border-color: rgba(148,163,184,0.4);
+    }
+    .btn-ghost:hover {
+      border-color: rgba(148,163,184,0.7);
+      filter: brightness(1.03);
+      transform: translateY(-1px);
+    }
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* Landing */
+    .landing {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: 26px;
+      margin-top: 10px;
+      align-items: center;
+    }
+    @media (max-width: 900px) {
+      .landing {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .hero {
+      padding: 18px;
+      position: relative;
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.7);
+      border: 1px solid rgba(148,163,184,0.4);
+      color: #e5e7eb;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: 12px;
+    }
+    .hero-title {
+      font-size: clamp(30px, 5vw, 38px);
+      margin-bottom: 8px;
+    }
+    .hero-gradient-text {
+      background: linear-gradient(135deg, #e5e7eb, #a5b4fc, #67e8f9);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero-sub {
+      font-size: 14px;
+      color: var(--muted);
+      max-width: 460px;
+      line-height: 1.6;
+      margin-bottom: 18px;
+    }
+    .hero-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .metric {
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(148,163,184,0.35);
+      background: radial-gradient(circle at 0 0, rgba(34,211,238,0.15), transparent 55%);
+      min-width: 110px;
+    }
+    .metric-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 3px;
+      letter-spacing: 0.12em;
+    }
+    .metric-value {
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .metric-chip {
+      font-size: 11px;
+      color: #a5b4fc;
+      margin-top: 4px;
+    }
+
+    /* Auth card */
+    .auth-card {
+      position: relative;
+      border-radius: 20px;
+      border: 1px solid rgba(148,163,184,0.45);
+      background:
+        radial-gradient(circle at 0 0, rgba(56,189,248,0.15), transparent 55%),
+        radial-gradient(circle at 100% 0, rgba(129,140,248,0.2), transparent 55%),
+        rgba(15,23,42,0.96);
+      box-shadow: 0 24px 70px rgba(15,23,42,0.9);
+      padding: 18px 18px 16px;
+      overflow: hidden;
+    }
+    .auth-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .auth-tabs {
+      display: inline-flex;
+      border-radius: 999px;
+      padding: 3px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(148,163,184,0.5);
+    }
+    .auth-tab {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-weight: 500;
+    }
+    .auth-tab.active {
+      background: radial-gradient(circle at 0 0, rgba(56,189,248,0.4), transparent 70%);
+      color: #e5e7eb;
+    }
+    form {
+      display: grid;
+      gap: 10px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input, textarea, select {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid rgba(51,65,85,0.9);
+      background: rgba(15,23,42,0.92);
+      color: var(--text);
+      padding: 9px 11px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: rgba(129,140,248,0.85);
+      box-shadow: 0 0 0 1px rgba(129,140,248,0.7);
+      background: #020617;
+    }
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+    .error {
+      color: var(--danger);
+      font-size: 12px;
+      margin-top: 3px;
+    }
+    .muted {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    /* Dashboard */
+    .dashboard {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .dashboard-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: baseline;
+    }
+    .dashboard-title {
+      font-size: 22px;
+    }
+    .dashboard-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .dashboard-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.6fr);
+      gap: 18px;
+      align-items: flex-start;
+    }
+    @media (max-width: 960px) {
+      .dashboard-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .card {
+      border-radius: 18px;
+      border: 1px solid rgba(30,64,175,0.5);
+      background:
+        radial-gradient(circle at 0 0, rgba(56,189,248,0.18), transparent 60%),
+        radial-gradient(circle at 100% 0, rgba(79,70,229,0.3), transparent 55%),
+        rgba(15,23,42,0.97);
+      box-shadow: 0 20px 70px rgba(15,23,42,0.9);
+      padding: 16px 16px 14px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 10px;
+    }
+    .card-title {
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+    }
+
+    .badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(148,163,184,0.5);
+      font-size: 11px;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .todo-form-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .todo-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 4px;
+      max-height: 480px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .todo-list-empty {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+      padding: 16px 10px;
+      border-radius: 12px;
+      border: 1px dashed rgba(148,163,184,0.4);
+      background: rgba(15,23,42,0.8);
+    }
+
+    .todo-item {
+      border-radius: 14px;
+      border: 1px solid rgba(31,41,55,0.9);
+      background: rgba(15,23,42,0.97);
+      padding: 10px 11px;
+      display: grid;
+      gap: 6px;
+      transition: border-color 0.12s ease, background 0.12s ease, transform 0.08s ease, box-shadow 0.12s ease;
+    }
+    .todo-item:hover {
+      border-color: rgba(129,140,248,0.7);
+      background: radial-gradient(circle at 0 0, rgba(56,189,248,0.14), transparent 60%);
+      transform: translateY(-1px);
+    }
+    .todo-item.done {
+      border-color: rgba(45,212,191,0.7);
+      background: radial-gradient(circle at 0 0, rgba(45,212,191,0.18), transparent 60%);
+    }
+    .todo-item.selected {
+      border-color: rgba(129,140,248,0.95);
+      box-shadow: 0 0 0 1px rgba(129,140,248,0.5);
+    }
+    .todo-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .todo-task {
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .todo-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .status-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid rgba(148,163,184,0.6);
+      background: rgba(15,23,42,0.9);
+      color: var(--muted);
+    }
+    .status-pill.open {
+      border-color: rgba(248,250,252,0.5);
+      color: #e5e7eb;
+    }
+    .status-pill.done {
+      border-color: rgba(45,212,191,0.8);
+      background: rgba(22,163,74,0.22);
+      color: #bbf7d0;
+    }
+
+    .chip {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(148,163,184,0.5);
+      font-size: 11px;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      border: 2px solid rgba(148,163,184,0.25);
+      border-top-color: rgba(248,250,252,0.85);
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Slider (toggle) for done status */
+    .switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 12px;
+      color: var(--muted);
+      position: relative;
+    }
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+    .switch-track {
+      width: 38px;
+      height: 20px;
+      border-radius: 999px;
+      background: rgba(30,41,59,0.95);
+      border: 1px solid rgba(148,163,184,0.6);
+      position: relative;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      flex-shrink: 0;
+    }
+    .switch-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.15s ease;
+    }
+    .switch input:checked + .switch-track {
+      background: rgba(16,185,129,0.9);
+      border-color: rgba(45,212,191,0.95);
+    }
+    .switch input:checked + .switch-track .switch-thumb {
+      transform: translateX(16px);
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- React via CDN -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script crossorigin src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+    const API_BASE = "http://localhost:8080";
+
+    function useAsync(initial = { loading: false, error: null }) {
+      const [state, set] = useState(initial);
+      const start = () => set(s => ({ ...s, loading: true, error: null }));
+      const fail = (err) =>
+        set(s => ({
+          ...s,
+          loading: false,
+          error: (err && err.message) || String(err || "Something went wrong"),
+        }));
+      const done = () => set(s => ({ ...s, loading: false }));
+      return { state, start, fail, done, set };
+    }
+
+    function App() {
+      const [user, setUser] = useState(null);
+      const [todos, setTodos] = useState([]);
+      const todosAsync = useAsync();
+
+      const loadTodos = async (targetUser) => {
+        const u = targetUser || user;
+        if (!u) return;
+        todosAsync.start();
+        try {
+          const res = await fetch(
+            `${API_BASE}/todos?userId=${encodeURIComponent(u.userId)}`
+          );
+          if (!res.ok) {
+            throw new Error(await res.text());
+          }
+          const data = await res.json();
+          setTodos(Array.isArray(data) ? data : []);
+          todosAsync.done();
+        } catch (err) {
+          todosAsync.fail(err);
+        }
+      };
+
+      useEffect(() => {
+        if (user) {
+          loadTodos(user);
+        }
+      }, [user]);
+
+      const handleLogout = () => {
+        setUser(null);
+        setTodos([]);
+      };
+
+      return (
+        <div className="app-shell">
+          <nav className="nav">
+            <div className="nav-left">
+              <div className="nav-logo">✓</div>
+              <div className="nav-title">
+                <span className="nav-title-main">AI Todo</span>
+                <span className="nav-title-sub">Minimal focus dashboard</span>
+              </div>
+            </div>
+            <div className="nav-right">
+              {!user && (
+                <span className="pill-soft">
+                  Backend: <code>http://localhost:8080</code>
+                </span>
+              )}
+              {user && (
+                <>
+                  <span className="pill-soft">
+                    <span style={{ width: 8, height: 8, borderRadius: "999px", background: "#22c55e" }} />
+                    {user.userName || "Signed in"}
+                  </span>
+                  <button className="btn btn-ghost" onClick={handleLogout}>
+                    Logout
+                  </button>
+                </>
+              )}
+            </div>
+          </nav>
+
+          {!user ? (
+            <Landing onAuthSuccess={(u) => setUser(u)} />
+          ) : (
+            <Dashboard
+              user={user}
+              todos={todos}
+              setTodos={setTodos}
+              loadTodos={loadTodos}
+              asyncState={todosAsync.state}
+            />
+          )}
+        </div>
+      );
+    }
+
+    function Landing({ onAuthSuccess }) {
+      return (
+        <section className="landing">
+          <div className="hero">
+            <div className="hero-eyebrow">
+              <span>AI-First Todo</span>
+              <span style={{ width: 14, height: 14, borderRadius: "999px", background: "rgba(56,189,248,0.5)" }} />
+            </div>
+            <h1 className="hero-title">
+              Turn chaotic tasks into a{" "}
+              <span className="hero-gradient-text">calm, focused day.</span>
+            </h1>
+            <p className="hero-sub">
+              Sign in and see every todo for your account in a single, clean dashboard.
+              No clutter. No noise. Just the work that matters right now.
+            </p>
+            <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+              <button className="btn btn-primary">
+                <span>Get started</span>
+                <span style={{ fontSize: 16 }}>↗</span>
+              </button>
+              <span className="muted">
+                Your API is expected at <code>http://localhost:8080</code>.
+              </span>
+            </div>
+            <div className="hero-metrics">
+              <div className="metric">
+                <div className="metric-label">Focus Time</div>
+                <div className="metric-value">3h 42m</div>
+                <div className="metric-chip">average deep-work window</div>
+              </div>
+              <div className="metric">
+                <div className="metric-label">Completion Rate</div>
+                <div className="metric-value">87%</div>
+                <div className="metric-chip">last 7 days</div>
+              </div>
+              <div className="metric">
+                <div className="metric-label">Context Switches</div>
+                <div className="metric-value">↓ 42%</div>
+                <div className="metric-chip">vs scattered notes</div>
+              </div>
+            </div>
+          </div>
+
+          <AuthCard onAuthSuccess={onAuthSuccess} />
+        </section>
+      );
+    }
+
+    function AuthCard({ onAuthSuccess }) {
+      const [mode, setMode] = useState("login"); // "login" | "signup"
+
+      return (
+        <div className="auth-card">
+          <div className="auth-header">
+            <div>
+              <h3 style={{ fontSize: 17, marginBottom: 2 }}>
+                {mode === "login" ? "Welcome back" : "Create your account"}
+              </h3>
+              <p className="muted">
+                {mode === "login"
+                  ? "Use your credentials to access your todos."
+                  : "A password-based account bound to your backend."}
+              </p>
+            </div>
+            <div className="auth-tabs">
+              <button
+                type="button"
+                className={"auth-tab " + (mode === "login" ? "active" : "")}
+                onClick={() => setMode("login")}
+              >
+                Login
+              </button>
+              <button
+                type="button"
+                className={"auth-tab " + (mode === "signup" ? "active" : "")}
+                onClick={() => setMode("signup")}
+              >
+                Sign up
+              </button>
+            </div>
+          </div>
+          {mode === "login" ? (
+            <LoginForm onSuccess={onAuthSuccess} />
+          ) : (
+            <SignupForm onSuccess={onAuthSuccess} />
+          )}
+        </div>
+      );
+    }
+
+    // NOTE: this still assumes POST /auth/login exists.
+    // If your backend only has /users, plug your own login route here.
+    function LoginForm({ onSuccess }) {
+      const [userName, setUserName] = useState("");
+      const [password, setPassword] = useState("");
+      const asyncCtl = useAsync();
+
+      const handleSubmit = async (e) => {
+        e.preventDefault();
+        if (!userName.trim() || !password.trim()) {
+          asyncCtl.fail(new Error("Enter both username and password."));
+          return;
+        }
+        asyncCtl.start();
+        try {
+          const res = await fetch(`${API_BASE}/auth`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ userName, password }),
+          });
+          if (!res.ok) {
+            throw new Error(await res.text());
+          }
+          const data = await res.json();
+          if (!data.userId) {
+            throw new Error("Login response missing userId.");
+          }
+          asyncCtl.set({ loading: false, error: null });
+          if (onSuccess) onSuccess(data);
+        } catch (err) {
+          asyncCtl.fail(err);
+        } finally {
+          asyncCtl.done();
+        }
+      };
+
+      return (
+        <form onSubmit={handleSubmit}>
+          <div>
+            <label>Username</label>
+            <input
+              value={userName}
+              onChange={(e) => setUserName(e.target.value)}
+              placeholder="your.name"
+              autoComplete="username"
+            />
+          </div>
+          <div>
+            <label>Password</label>
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••"
+              autoComplete="current-password"
+            />
+          </div>
+          {asyncCtl.state.error && (
+            <div className="error">{asyncCtl.state.error}</div>
+          )}
+          <button
+            type="submit"
+            className="btn btn-primary"
+            style={{ width: "100%", justifyContent: "center", marginTop: 4 }}
+            disabled={asyncCtl.state.loading}
+          >
+            {asyncCtl.state.loading && <span className="spinner" />}
+            <span>{asyncCtl.state.loading ? "Signing you in..." : "Login"}</span>
+          </button>
+          <p className="muted" style={{ marginTop: 6 }}>
+            Tip: hook this up to your <code>/auth/login</code> or equivalent route.
+          </p>
+        </form>
+      );
+    }
+
+    function SignupForm({ onSuccess }) {
+      const [userName, setUserName] = useState("");
+      const [password, setPassword] = useState("");
+      const asyncCtl = useAsync();
+
+      const handleSubmit = async (e) => {
+        e.preventDefault();
+        if (!userName.trim() || !password.trim()) {
+          asyncCtl.fail(new Error("Enter a username and password."));
+          return;
+        }
+        if (password.length < 8) {
+          asyncCtl.fail(new Error("Password should be at least 8 characters."));
+          return;
+        }
+        asyncCtl.start();
+        try {
+          // Uses /users as your "create user" route
+          const res = await fetch(`${API_BASE}/users`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ userName, password }),
+          });
+          if (!res.ok) {
+            throw new Error(await res.text());
+          }
+          const data = await res.json();
+          if (!data.userId) {
+            throw new Error("Signup response missing userId.");
+          }
+          asyncCtl.set({ loading: false, error: null });
+          if (onSuccess) onSuccess(data);
+        } catch (err) {
+          asyncCtl.fail(err);
+        } finally {
+          asyncCtl.done();
+        }
+      };
+
+      return (
+        <form onSubmit={handleSubmit}>
+          <div>
+            <label>Username</label>
+            <input
+              value={userName}
+              onChange={(e) => setUserName(e.target.value)}
+              placeholder="new.user"
+              autoComplete="username"
+            />
+          </div>
+          <div>
+            <label>Password</label>
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="min. 8 characters"
+              autoComplete="new-password"
+            />
+          </div>
+          {asyncCtl.state.error && (
+            <div className="error">{asyncCtl.state.error}</div>
+          )}
+          <button
+            type="submit"
+            className="btn btn-primary"
+            style={{ width: "100%", justifyContent: "center", marginTop: 4 }}
+            disabled={asyncCtl.state.loading}
+          >
+            {asyncCtl.state.loading && <span className="spinner" />}
+            <span>
+              {asyncCtl.state.loading ? "Creating your space..." : "Sign up"}
+            </span>
+          </button>
+          <p className="muted" style={{ marginTop: 6 }}>
+            This hits <code>POST /users</code>. Adjust payload/response as needed.
+          </p>
+        </form>
+      );
+    }
+
+    function Dashboard({ user, todos, setTodos, loadTodos, asyncState }) {
+      const [selectedTodo, setSelectedTodo] = useState(null);
+
+      const openCount = todos.filter(t => !t.done).length;
+      const doneCount = todos.filter(t => t.done).length;
+
+      const handleTodoCreatedOrUpdated = () => {
+        loadTodos(user);
+      };
+
+      const handleClearSelection = () => {
+        setSelectedTodo(null);
+      };
+
+      return (
+        <section className="dashboard">
+          <div className="dashboard-header">
+            <div>
+              <h2 className="dashboard-title">
+                Hey {user.userName || "there"}, here&apos;s your{" "}
+                <span className="hero-gradient-text">focus board.</span>
+              </h2>
+              <p className="dashboard-sub">
+                All todos for this account, one place. Capture, edit, and clear your day.
+              </p>
+              <div className="dashboard-chip-row">
+                <span className="chip">
+                  Open: <strong>{openCount}</strong>
+                </span>
+                <span className="chip">
+                  Done: <strong>{doneCount}</strong>
+                </span>
+                <span className="chip">
+                  Total: <strong>{todos.length}</strong>
+                </span>
+              </div>
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8, alignItems: "flex-end" }}>
+              <button
+                className="btn btn-ghost"
+                onClick={() => loadTodos(user)}
+                disabled={asyncState.loading}
+              >
+                {asyncState.loading && <span className="spinner" />}
+                <span>Refresh todos</span>
+              </button>
+              {asyncState.error && (
+                <span className="error" style={{ maxWidth: 260, textAlign: "right" }}>
+                  {asyncState.error}
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="dashboard-grid">
+            <TodoFormCard
+              user={user}
+              selectedTodo={selectedTodo}
+              onClearSelection={handleClearSelection}
+              onCreated={handleTodoCreatedOrUpdated}
+              onUpdated={handleTodoCreatedOrUpdated}
+            />
+            <TodoListCard
+              todos={todos}
+              loading={asyncState.loading}
+              selectedTodo={selectedTodo}
+              onOpenTodo={(t) => setSelectedTodo(t)}
+            />
+          </div>
+        </section>
+      );
+    }
+
+    function TodoFormCard({ user, selectedTodo, onClearSelection, onCreated, onUpdated }) {
+      const [task, setTask] = useState("");
+      const [done, setDone] = useState(false);
+      const asyncCtl = useAsync();
+
+      const hasId = (t) => t && (t.todoId || t._id);
+      const isEditing = Boolean(hasId(selectedTodo));
+
+      useEffect(() => {
+        if (selectedTodo && hasId(selectedTodo)) {
+          setTask(selectedTodo.task || "");
+          setDone(Boolean(selectedTodo.done));
+        } else {
+          setTask("");
+          setDone(false);
+        }
+      }, [selectedTodo]);
+
+      const handleSubmit = async (e) => {
+        e.preventDefault();
+        const trimmed = task.trim();
+        if (!trimmed) {
+          asyncCtl.fail(new Error("Write the task first."));
+          return;
+        }
+
+        asyncCtl.start();
+        try {
+          if (isEditing) {
+            const id = selectedTodo.todoId || selectedTodo._id;
+            const res = await fetch(`${API_BASE}/todos`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                todoId: String(id),
+                task: trimmed,
+                done: done,
+              }),
+            });
+            if (!res.ok) {
+              throw new Error(await res.text());
+            }
+            await res.json();
+            asyncCtl.set({ loading: false, error: null });
+            if (onUpdated) onUpdated();
+            if (onClearSelection) onClearSelection();
+          } else {
+            const res = await fetch(`${API_BASE}/todos`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ task: trimmed, userId: user.userId }),
+            });
+            if (!res.ok) {
+              throw new Error(await res.text());
+            }
+            await res.json();
+            asyncCtl.set({ loading: false, error: null });
+            setTask("");
+            setDone(false);
+            if (onCreated) onCreated();
+          }
+        } catch (err) {
+          asyncCtl.fail(err);
+        } finally {
+          asyncCtl.done();
+        }
+      };
+
+      const handleCancelEdit = () => {
+        asyncCtl.set({ loading: false, error: null });
+        setTask("");
+        setDone(false);
+        if (onClearSelection) onClearSelection();
+      };
+
+      return (
+        <div className="card">
+          <div className="card-header">
+            <span className="card-title">
+              {isEditing ? "Edit Todo" : "Create Todo"}
+            </span>
+            <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+              <span className="badge">
+                <span
+                  style={{
+                    width: 8,
+                    height: 8,
+                    borderRadius: "999px",
+                    background: isEditing ? "#facc15" : "rgba(34,197,94,0.9)",
+                  }}
+                />
+                {isEditing ? "Inline editor" : "Quick capture"}
+              </span>
+              {isEditing && (
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  style={{ padding: "4px 10px", fontSize: 11 }}
+                  onClick={handleCancelEdit}
+                >
+                  Close
+                </button>
+              )}
+            </div>
+          </div>
+          <form className="todo-form-grid" onSubmit={handleSubmit}>
+            <div>
+              <label>
+                {isEditing ? "Update your todo" : "What do you want to get done?"}
+              </label>
+              <textarea
+                value={task}
+                onChange={(e) => setTask(e.target.value)}
+                placeholder={
+                  isEditing
+                    ? "Edit the task text and update its status below."
+                    : "Write a clear, actionable todo. Example: 'Finalize SQL prep sheet for Day 4 joins.'"
+                }
+              />
+            </div>
+
+            {isEditing && (
+              <div>
+                <label>Status</label>
+                <label className="switch">
+                  <input
+                    type="checkbox"
+                    checked={done}
+                    onChange={(e) => setDone(e.target.checked)}
+                  />
+                  <span className="switch-track">
+                    <span className="switch-thumb" />
+                  </span>
+                  <span>{done ? "Completed" : "Not completed"}</span>
+                </label>
+              </div>
+            )}
+
+            {asyncCtl.state.error && (
+              <div className="error">{asyncCtl.state.error}</div>
+            )}
+            <button
+              type="submit"
+              className="btn btn-primary"
+              style={{ width: "100%", justifyContent: "center", marginTop: 2 }}
+              disabled={asyncCtl.state.loading}
+            >
+              {asyncCtl.state.loading && <span className="spinner" />}
+              <span>
+                {asyncCtl.state.loading
+                  ? isEditing
+                    ? "Saving changes..."
+                    : "Saving..."
+                  : isEditing
+                  ? "Save changes"
+                  : "Add to today’s stack"}
+              </span>
+            </button>
+            <p className="muted">
+              {isEditing
+                ? "Updates are sent via PATCH /todos with todoId, task and done."
+                : "Todos are stored against your userId on the backend."}
+            </p>
+          </form>
+        </div>
+      );
+    }
+
+    function TodoListCard({ todos, loading, selectedTodo, onOpenTodo }) {
+      return (
+        <div className="card">
+          <div className="card-header">
+            <span className="card-title">Your Todos</span>
+            <span className="badge">
+              {loading && <span className="spinner" />}
+              <span>{loading ? "Syncing with server..." : "Live from API"}</span>
+            </span>
+          </div>
+          {todos.length === 0 ? (
+            <div className="todo-list-empty">
+              No todos yet. Use the form on the left to create your first task and
+              start clearing your mental RAM.
+            </div>
+          ) : (
+            <div className="todo-list">
+              {todos.map((t) => {
+                const id = t.todoId || t._id || "";
+                const createdAt = t.createdAt
+                  ? new Date(t.createdAt).toLocaleString()
+                  : "Created time unavailable";
+
+                const isDone = Boolean(t.done);
+                const selectedId =
+                  selectedTodo && (selectedTodo.todoId || selectedTodo._id);
+                const isSelected =
+                  selectedTodo && selectedId && String(selectedId) === String(id);
+
+                return (
+                  <div
+                    key={id || Math.random()}
+                    className={
+                      "todo-item" +
+                      (isDone ? " done" : "") +
+                      (isSelected ? " selected" : "")
+                    }
+                  >
+                    <div className="todo-top-row">
+                      <div
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 6,
+                          flexWrap: "wrap",
+                        }}
+                      >
+                        {id && (
+                          <span className="chip">
+                            <span
+                              style={{
+                                width: 6,
+                                height: 6,
+                                borderRadius: "999px",
+                                background: isDone ? "#22c55e" : "#facc15",
+                              }}
+                            />
+                            {String(id).slice(0, 10)}…
+                          </span>
+                        )}
+                      </div>
+                      <span
+                        className={
+                          "status-pill " + (isDone ? "done" : "open")
+                        }
+                      >
+                        {isDone ? "Done" : "Open"}
+                      </span>
+                    </div>
+                    <div className="todo-task">{t.task}</div>
+                    <div className="todo-meta-row">
+                      <span>Created: {createdAt}</span>
+                      <div
+                        style={{
+                          display: "flex",
+                          gap: 6,
+                          alignItems: "center",
+                          flexWrap: "wrap",
+                        }}
+                      >
+                        {t.userId && (
+                          <span>
+                            User: {String(t.userId).slice(0, 8)}…
+                          </span>
+                        )}
+                        {onOpenTodo && (
+                          <button
+                            type="button"
+                            className="btn btn-ghost"
+                            style={{ padding: "4px 10px", fontSize: 11 }}
+                            onClick={() => onOpenTodo(t)}
+                          >
+                            Open in editor
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
